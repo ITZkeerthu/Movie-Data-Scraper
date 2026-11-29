@@ -5,4 +5,5 @@ psycopg[binary]
 httpx
 beautifulsoup4
 pydantic
+pydantic-settings
 alembic
