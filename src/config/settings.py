@@ -1,15 +1,20 @@
-from pydantic_settings import BaseSettings
 from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
 
 class Settings(BaseSettings):
-    DATABASE_URL: str = Field(..., env="DATABASE_URL")
-    WIKIPEDIA_RATE_LIMIT: float = Field(1.0, env="WIKIPEDIA_RATE_LIMIT")  # requests per second
-    RETRY_COUNT: int = Field(3, env="RETRY_COUNT")
-    BATCH_SIZE: int = Field(100, env="BATCH_SIZE")
-    LOG_LEVEL: str = Field("INFO", env="LOG_LEVEL")
+    """Runtime configuration, read from environment variables or a .env file.
 
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
+    Field names double as environment variable names (case-insensitive).
+    """
+
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+
+    DATABASE_URL: str
+    WIKIPEDIA_RATE_LIMIT: float = Field(1.0, gt=0)  # requests per second
+    RETRY_COUNT: int = Field(3, ge=1)
+    BATCH_SIZE: int = Field(100, ge=1)
+    LOG_LEVEL: str = "INFO"
+
 
 settings = Settings()
