@@ -96,3 +96,18 @@ def test_retry_retries_server_errors():
 
     assert flaky() == "ok"
     assert len(calls) == 3
+
+
+def test_client_throttle_ignores_wall_clock_jumps(monkeypatch):
+    # Simulate the system clock being set back an hour between two requests.
+    wall = iter([10_000.0, 6_400.0])
+    monkeypatch.setattr(http_client.time, "time", lambda: next(wall, 6_400.0))
+    ticks = iter([100.0, 100.1])
+    monkeypatch.setattr(http_client.time, "monotonic", lambda: next(ticks, 100.1))
+    sleeps = []
+    monkeypatch.setattr(http_client.time, "sleep", sleeps.append)
+    c = http_client.RateLimitedClient(rate_limit=2.0)
+    c._client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, text="hi")))
+    c.get("https://example.org/a")
+    c.get("https://example.org/b")
+    assert len(sleeps) == 1 and abs(sleeps[0] - 0.4) < 1e-9
