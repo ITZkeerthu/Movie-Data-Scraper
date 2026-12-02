@@ -34,7 +34,7 @@ def test_updates_only_provided_fields_and_logs_success():
     out = update_service.apply_scraped_fields(1, poster_url="https://x/p.jpg", synopsis="Plot")
     assert out == ["poster_url", "synopsis"]
     s = SessionLocal()
-    m = s.query(Movie).get(1)
+    m = s.get(Movie, 1)
     assert (m.poster_url, m.synopsis, m.film_image_url) == ("https://x/p.jpg", "Plot", None)
     s.close()
     assert _logs() == [("success", 1)]
