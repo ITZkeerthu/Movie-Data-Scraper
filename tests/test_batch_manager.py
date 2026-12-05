@@ -48,3 +48,32 @@ def test_batch_marked_failed_on_error(monkeypatch):
     b = s.query(BatchProgress).one()
     assert b.status == "failed" and b.end_time is not None
     s.close()
+
+
+def test_batch_scrapes_and_stores_fields(monkeypatch):
+    s = SessionLocal()
+    s.add(Movie(id=3, title="C", release_year=2020))
+    s.commit()
+    s.close()
+    html = ('<table class="infobox"><img src="https://x.org/p.jpg"></table>'
+            '<h2 id="Plot">Plot</h2><p>A plot.</p>')
+    monkeypatch.setattr(batch_manager, "fetch_wikipedia_page", lambda t, y: html)
+    status, done, _, _ = _batch(batch_manager.start_batch(10, 5.0))
+    assert (status, done) == ("completed", 3)
+    s = SessionLocal()
+    m = s.get(Movie, 3)
+    assert m.poster_url == "https://x.org/p.jpg" and m.synopsis == "A plot."
+    s.close()
+
+
+def test_batch_continues_when_a_fetch_fails(monkeypatch):
+    s = SessionLocal()
+    s.add(Movie(id=3, title="C", release_year=2020))
+    s.commit()
+    s.close()
+
+    def fail(t, y):
+        raise RuntimeError("network down")
+    monkeypatch.setattr(batch_manager, "fetch_wikipedia_page", fail)
+    status, done, _, _ = _batch(batch_manager.start_batch(10, 5.0))
+    assert (status, done) == ("completed", 3)
