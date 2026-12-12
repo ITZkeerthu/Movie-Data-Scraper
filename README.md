@@ -162,10 +162,12 @@ See `reference_reads/db_indexes.md` for index details.
 
 ## Development
 
-### Running Tests *(planned)*
+### Running Tests
 ```powershell
+pip install -r requirements.txt
 pytest tests/
 ```
+The tests use an in-memory SQLite database (set in `tests/conftest.py`), so no `.env` file or PostgreSQL server is needed and your real database is never touched.
 
 ### Code Quality
 - Linting: Follow PEP 8 standards
