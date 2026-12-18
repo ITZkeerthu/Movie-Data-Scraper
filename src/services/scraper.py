@@ -1,6 +1,7 @@
 import re
 from typing import Optional
 from urllib.parse import quote
+import httpx
 from bs4 import BeautifulSoup
 from ..utils.http_client import get_client
 from ..utils.retry import exponential_backoff, is_transient_error
@@ -8,14 +9,36 @@ from ..utils.retry import exponential_backoff, is_transient_error
 WIKIPEDIA_BASE_URL = "https://en.wikipedia.org/wiki/"
 
 
+def _page_title_candidates(title: str, year: int) -> list:
+    """Wikipedia titles to try, most specific first.
+
+    Many films only have the plain "Title (film)" page when no other film shares
+    the name, so it is used as a fallback to "Title (year film)".
+    """
+    base = title.strip().replace(" ", "_")
+    return [f"{base}_({year}_film)", f"{base}_(film)"]
+
+
 @exponential_backoff(max_attempts=3, should_retry=is_transient_error)
+def _fetch_page(page_title: str) -> str:
+    url = WIKIPEDIA_BASE_URL + quote(page_title, safe="_()")
+    return get_client().get(url).text
+
+
 def fetch_wikipedia_page(title: str, year: int) -> str:
-    # Wikipedia page format: Title_(year_film)
-    page_title = quote(f"{title.strip().replace(' ', '_')}_({year}_film)", safe="_()")
-    url = WIKIPEDIA_BASE_URL + page_title
-    client = get_client()
-    resp = client.get(url)
-    return resp.text
+    """Fetch the HTML of a film's Wikipedia page.
+
+    Falls back to the "Title_(film)" page when "Title_(year_film)" is a 404.
+    Any other error, or a 404 on the last candidate, is raised to the caller.
+    """
+    candidates = _page_title_candidates(title, year)
+    for page_title in candidates[:-1]:
+        try:
+            return _fetch_page(page_title)
+        except httpx.HTTPStatusError as exc:
+            if exc.response.status_code != 404:
+                raise
+    return _fetch_page(candidates[-1])
 
 
 def _absolute_url(src: Optional[str]) -> Optional[str]:
