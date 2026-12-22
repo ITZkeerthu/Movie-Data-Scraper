@@ -3,6 +3,7 @@ from typing import Optional
 from urllib.parse import quote
 import httpx
 from bs4 import BeautifulSoup
+from ..config.settings import settings
 from ..utils.http_client import get_client
 from ..utils.retry import exponential_backoff, is_transient_error
 
@@ -19,7 +20,7 @@ def _page_title_candidates(title: str, year: int) -> list:
     return [f"{base}_({year}_film)", f"{base}_(film)"]
 
 
-@exponential_backoff(max_attempts=3, should_retry=is_transient_error)
+@exponential_backoff(max_attempts=settings.RETRY_COUNT, should_retry=is_transient_error)
 def _fetch_page(page_title: str) -> str:
     url = WIKIPEDIA_BASE_URL + quote(page_title, safe="_()")
     return get_client().get(url).text

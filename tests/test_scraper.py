@@ -93,3 +93,30 @@ def test_non_404_error_does_not_fall_back(monkeypatch):
     with pytest.raises(httpx.HTTPStatusError):
         scraper.fetch_wikipedia_page("Heat", 1995)
     assert len(seen) == 1
+
+
+def test_page_fetch_retries_as_many_times_as_retry_count_setting(monkeypatch):
+    import importlib
+    import httpx
+    from src.config.settings import settings
+
+    calls = []
+
+    class FailingClient:
+        def get(self, url):
+            calls.append(url)
+            raise httpx.ConnectError("down")
+
+    monkeypatch.setattr(settings, "RETRY_COUNT", 5)
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    try:
+        reloaded = importlib.reload(scraper)  # the decorator reads the setting at import time
+        monkeypatch.setattr(reloaded, "get_client", lambda: FailingClient())
+        try:
+            reloaded._fetch_page("Some_Page")
+        except httpx.ConnectError:
+            pass
+        assert len(calls) == 5
+    finally:
+        monkeypatch.undo()
+        importlib.reload(scraper)
