@@ -78,7 +78,7 @@ System properly handles and logs errors during the scraping and update process.
 
 ### Functional Requirements
 
-- **FR-001**: System MUST connect to PostgreSQL database using provided credentials (129141)
+- **FR-001**: System MUST connect to PostgreSQL database using provided credentials (supplied via environment variables, never committed)
 - **FR-002**: System MUST scrape Wikipedia pages for movie posters and images
 - **FR-003**: System MUST update movies table with scraped data
 - **FR-004**: System MUST match movies using exact title and release year

@@ -44,7 +44,7 @@ A FastAPI-based web scraping system that automatically fetches and updates movie
    
    Copy `.env.example` to `.env` and update with your database credentials:
    ```
-   DATABASE_URL=postgresql://postgres:129141@localhost:5432/movie_rating_system
+   DATABASE_URL=postgresql://postgres:<password>@localhost:5432/movie_rating_system
    WIKIPEDIA_RATE_LIMIT=1.0
    RETRY_COUNT=3
    BATCH_SIZE=100
@@ -53,14 +53,14 @@ A FastAPI-based web scraping system that automatically fetches and updates movie
 
 5. **Run database migrations**
    ```powershell
-   $env:DATABASE_URL="postgresql://postgres:129141@localhost:5432/movie_rating_system"
+   $env:DATABASE_URL="postgresql://postgres:<password>@localhost:5432/movie_rating_system"
    python src/scripts/run_migrations_run.py
    ```
 
 6. **Start the Backend Server**
 
    ```powershell
-   $env:DATABASE_URL="postgresql://postgres:129141@localhost:5432/movie_rating_system"
+   $env:DATABASE_URL="postgresql://postgres:<password>@localhost:5432/movie_rating_system"
    python -m uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
    ```
 
@@ -77,7 +77,7 @@ This project is currently a **backend-only API service**. To run it:
 
 ```powershell
 # Set environment variable and start the server
-$env:DATABASE_URL="postgresql://postgres:129141@localhost:5432/movie_rating_system"
+$env:DATABASE_URL="postgresql://postgres:<password>@localhost:5432/movie_rating_system"
 python -m uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
@@ -97,7 +97,7 @@ To add a frontend in the future:
 
    ```powershell
    # Terminal 1 - Backend
-   $env:DATABASE_URL="postgresql://postgres:129141@localhost:5432/movie_rating_system"
+   $env:DATABASE_URL="postgresql://postgres:<password>@localhost:5432/movie_rating_system"
    python -m uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
 
    # Terminal 2 - Frontend (example for React)
