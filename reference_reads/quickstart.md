@@ -16,7 +16,7 @@ This system automatically scrapes movie data from Wikipedia and updates the Post
 DB_HOST=<database_host>
 DB_PORT=5432
 DB_NAME=movie_rating_system
-DB_USER=129141
+DB_USER=<database_user>
 DB_PASSWORD=<your_password>
 
 # Wikipedia API Configuration
