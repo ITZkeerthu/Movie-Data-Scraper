@@ -8,10 +8,12 @@ from src.services import batch_manager
 @pytest.fixture(autouse=True)
 def db(monkeypatch):
     monkeypatch.setattr(batch_manager.time, "sleep", lambda s: None)
+    # Never reach Wikipedia from tests; individual tests override this.
+    monkeypatch.setattr(batch_manager, "fetch_wikipedia_page", lambda t, y: "<p>x</p>")
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     s = SessionLocal()
-    s.add_all([Movie(id=1, title="A"), Movie(id=2, title="B")])
+    s.add_all([Movie(id=1, title="A", release_year=2001), Movie(id=2, title="B", release_year=2002)])
     s.commit()
     s.close()
     yield
