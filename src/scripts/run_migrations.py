@@ -18,7 +18,9 @@ def run_migrations():
             print('Applying', path)
             with open(path, 'r', encoding='utf-8') as fh:
                 sql = fh.read()
-                conn.execute(sql)
+                # Raw SQL scripts must go through the driver: SQLAlchemy 2.x
+                # rejects plain strings in Connection.execute().
+                conn.exec_driver_sql(sql)
 
 
 if __name__ == '__main__':
